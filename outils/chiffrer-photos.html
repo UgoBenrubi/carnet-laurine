@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chiffrer les photos de la galerie secrète</title>
+<style>
+  :root { --ink: #2b2a28; --soft: #5a554e; --line: rgba(43,42,40,.18); --peach: #e29578; --paper: #faf4ea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--paper); }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-family: Georgia, serif; font-style: italic; margin: 0 0 6px; }
+  h2 { font-size: 1.05rem; margin: 28px 0 8px; }
+  p, li { color: var(--soft); }
+  .box { background: #fffaf3; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  label { font-weight: 600; font-size: .9rem; display: block; margin-bottom: 4px; }
+  input[type=text], input[type=url] { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; }
+  button { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.primary { background: var(--peach); border-color: var(--peach); }
+  button:disabled { opacity: .5; cursor: default; }
+  .list { display: grid; gap: 10px; margin-top: 12px; }
+  .item { display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+  .item img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+  .item .tools { display: flex; gap: 4px; }
+  .item .tools button { padding: 6px 10px; }
+  .status { margin-top: 12px; font-weight: 600; }
+  .ok { color: #3f6b3a; }
+  .err { color: #a03b2a; }
+  code { background: #f1e8da; padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Galerie secrète : chiffrer les photos</h1>
+  <p>Tout se passe dans ce navigateur : les photos ne sont envoyées nulle part. Le résultat est un fichier
+  <code>souvenirs.bin</code> illisible sans la clé, que tu peux publier sans risque sur GitHub.
+  La clé n’existe que dans le lien du QR code.</p>
+
+  <h2>1. La clé</h2>
+  <div class="box">
+    <label for="key">Clé secrète (garde la même si tu refais le fichier, sinon le QR code ne marchera plus)</label>
+    <div class="row">
+      <input type="text" id="key" spellcheck="false" autocomplete="off">
+      <button type="button" id="gen">Nouvelle clé</button>
+    </div>
+    <label for="site" style="margin-top:12px">Adresse du site</label>
+    <input type="url" id="site" value="https://ugobenrubi.github.io/carnet-laurine/">
+  </div>
+
+  <h2>2. Les photos</h2>
+  <div class="box">
+    <input type="file" id="files" accept="image/*" multiple>
+    <p style="margin:8px 0 0">Ajoute une légende à chaque photo (facultatif). L’ordre de la liste est l’ordre du diaporama.</p>
+    <div class="list" id="list"></div>
+  </div>
+
+  <h2>3. Chiffrer</h2>
+  <div class="box">
+    <button type="button" class="primary" id="go" disabled>Chiffrer et télécharger souvenirs.bin</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <h2>4. Publier et créer le QR code</h2>
+  <ol>
+    <li>Sur GitHub, dépose <code>souvenirs.bin</code> dans le dossier <code>photos/</code> du dépôt (« Add file › Upload files »).</li>
+    <li>Crée le QR code avec ce lien complet (il contient la clé après le #) :<br><code id="link">—</code>
+      <button type="button" id="copy" style="margin-top:6px">Copier le lien</button></li>
+    <li>Ne publie jamais ce lien ailleurs : quiconque l’a peut voir les photos. Le serveur, lui, ne reçoit jamais la partie après le #.</li>
+  </ol>
+</main>
+<script>
+(function () {
+  'use strict';
+  var items = [];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function b64url(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fromB64url(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function newKey() { $('key').value = b64url(crypto.getRandomValues(new Uint8Array(16))); updateLink(); }
+  function updateLink() {
+    var site = $('site').value.trim();
+    var key = $('key').value.trim();
+    $('link').textContent = key ? site.replace(/#.*$/, '') + '#k=' + key : '—';
+  }
+
+  function compress(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1080 / img.naturalWidth);
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * s);
+        c.height = Math.round(img.naturalHeight * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        var data = c.toDataURL('image/jpeg', 0.8);
+        resolve(data.split(',')[1]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Photo illisible : ' + file.name)); };
+      img.src = url;
+    });
+  }
+
+  function renderList() {
+    var list = $('list');
+    list.innerHTML = '';
+    items.forEach(function (it, i) {
+      var row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = '<img alt=""><input type="text" placeholder="Légende (facultatif)"><div class="tools">' +
+        '<button type="button" data-a="up" title="Monter">↑</button><button type="button" data-a="down" title="Descendre">↓</button>' +
+        '<button type="button" data-a="del" title="Retirer">✕</button></div>';
+      row.querySelector('img').src = it.preview;
+      var input = row.querySelector('input');
+      input.value = it.caption;
+      input.addEventListener('input', function () { it.caption = input.value; });
+      row.querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var a = b.getAttribute('data-a');
+          if (a === 'del') { URL.revokeObjectURL(it.preview); items.splice(i, 1); }
+          if (a === 'up' && i > 0) { items.splice(i - 1, 0, items.splice(i, 1)[0]); }
+          if (a === 'down' && i < items.length - 1) { items.splice(i + 1, 0, items.splice(i, 1)[0]); }
+          renderList();
+        });
+      });
+      list.appendChild(row);
+    });
+    $('go').disabled = !items.length;
+  }
+
+  $('files').addEventListener('change', function () {
+    Array.prototype.forEach.call(this.files, function (f) {
+      items.push({ file: f, caption: '', preview: URL.createObjectURL(f) });
+    });
+    this.value = '';
+    renderList();
+  });
+  $('gen').addEventListener('click', newKey);
+  $('key').addEventListener('input', updateLink);
+  $('site').addEventListener('input', updateLink);
+  $('copy').addEventListener('click', function () {
+    var t = $('link').textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+  });
+
+  $('go').addEventListener('click', function () {
+    var status = $('status');
+    var keyBytes;
+    try { keyBytes = fromB64url($('key').value.trim()); } catch (e) { keyBytes = null; }
+    if (!keyBytes || keyBytes.length !== 16) { status.className = 'status err'; status.textContent = 'Clé invalide : clique sur « Nouvelle clé ».'; return; }
+    if (!window.crypto || !crypto.subtle) { status.className = 'status err'; status.textContent = 'Ouvre cette page depuis le site (https) : le chiffrement n’est pas disponible ici.'; return; }
+    this.disabled = true;
+    status.className = 'status';
+    status.textContent = 'Compression des photos…';
+    var photos = [];
+    items.reduce(function (p, it, i) {
+      return p.then(function () {
+        status.textContent = 'Compression ' + (i + 1) + ' / ' + items.length + '…';
+        return compress(it.file).then(function (data) { photos.push({ caption: it.caption, type: 'image/jpeg', data: data }); });
+      });
+    }, Promise.resolve()).then(function () {
+      status.textContent = 'Chiffrement…';
+      var json = new TextEncoder().encode(JSON.stringify({ version: 1, photos: photos }));
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      return crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
+        .then(function (key) {
+          return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, json).then(function (ct) {
+            var out = new Uint8Array(12 + ct.byteLength);
+            out.set(iv, 0);
+            out.set(new Uint8Array(ct), 12);
+            // Vérification : on relit le fichier avant de le proposer.
+            return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, out.slice(12)).then(function () { return out; });
+          });
+        });
+    }).then(function (out) {
+      var blob = new Blob([out], { type: 'application/octet-stream' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'souvenirs.bin';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+      status.className = 'status ok';
+      status.textContent = 'C’est prêt : ' + photos.length + ' photos, ' + (blob.size / 1048576).toFixed(1) + ' Mo. Dépose souvenirs.bin dans le dossier photos/ du dépôt.';
+    }).catch(function (err) {
+      status.className = 'status err';
+      status.textContent = 'Erreur : ' + (err && err.message ? err.message : err);
+    }).then(function () { $('go').disabled = !items.length; });
+  });
+
+  newKey();
+})();
+</script>
+</body>
+</html>

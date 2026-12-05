@@ -390,9 +390,9 @@
     var ctx = this.ctx, w = this.w, h = this.h;
     ctx.globalCompositeOperation = 'source-over';
     var g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#c9744c');
-    g.addColorStop(0.55, '#b8603a');
-    g.addColorStop(1, '#cf9a3e');
+    g.addColorStop(0, '#eab196');
+    g.addColorStop(0.55, '#e29578');
+    g.addColorStop(1, '#f0cd8c');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
@@ -414,7 +414,7 @@
     ctx.setLineDash([]);
 
     // Textes.
-    ctx.fillStyle = '#fbf6ee';
+    ctx.fillStyle = '#6b4436';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     var fs = Math.round(Math.min(h * 0.2, w * 0.1));
@@ -422,7 +422,7 @@
     ctx.fillText(this.opts.coverText, w / 2, h / 2 - (this.opts.coverSubtext ? fs * 0.3 : 0));
     if (this.opts.coverSubtext) {
       ctx.font = '500 ' + Math.round(fs * 0.36) + 'px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(251,246,238,0.85)';
+      ctx.fillStyle = 'rgba(107,68,54,0.75)';
       ctx.fillText(this.opts.coverSubtext.toUpperCase(), w / 2, h / 2 + fs * 0.62);
     }
     // Petites étoiles décoratives.
@@ -436,7 +436,7 @@
       ctx.closePath();
       ctx.fill();
     };
-    ctx.fillStyle = 'rgba(251,246,238,0.8)';
+    ctx.fillStyle = 'rgba(255,250,243,0.9)';
     star(w * 0.16, h * 0.28, fs * 0.22);
     star(w * 0.84, h * 0.72, fs * 0.18);
     star(w * 0.8, h * 0.26, fs * 0.12);
@@ -872,27 +872,27 @@
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">' +
       '<defs>' +
-      '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7cc"/><stop offset="1" stop-color="#e6b98e"/></linearGradient>' +
-      '<linearGradient id="vase" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9835a"/><stop offset="1" stop-color="#9f4d2c"/></linearGradient>' +
+      '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbefdc"/><stop offset="1" stop-color="#f1d3b8"/></linearGradient>' +
+      '<linearGradient id="vase" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaa98c"/><stop offset="1" stop-color="#c9785e"/></linearGradient>' +
       '<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.7" fill="#2b2a28" opacity=".13"/></pattern>' +
       '<clipPath id="vclip"><path d="M262 205 C262 240 220 255 205 300 C185 360 215 425 255 432 L345 432 C385 425 415 360 395 300 C380 255 338 240 338 205 Z"/></clipPath>' +
       '</defs>' +
       '<rect width="600" height="600" fill="url(#bg)"/>' +
       '<rect width="600" height="600" fill="url(#dots)"/>' +
       // fenêtre en arche
-      '<path d="M48 300 V140 a82 82 0 0 1 164 0 V300 Z" fill="#8fa58a" opacity=".55"/>' +
+      '<path d="M48 300 V140 a82 82 0 0 1 164 0 V300 Z" fill="#a9c5a6" opacity=".55"/>' +
       '<path d="M130 58 V300 M48 200 H212" stroke="#fbf6ee" stroke-width="7" opacity=".7"/>' +
       // soleil
-      '<circle cx="470" cy="130" r="72" fill="#d39b3a"/>' +
-      '<g stroke="#d39b3a" stroke-width="7" stroke-linecap="round">' + rays + '</g>' +
-      '<circle cx="470" cy="130" r="40" fill="#e8b85c"/>' +
+      '<circle cx="470" cy="130" r="72" fill="#eac07a"/>' +
+      '<g stroke="#eac07a" stroke-width="7" stroke-linecap="round">' + rays + '</g>' +
+      '<circle cx="470" cy="130" r="40" fill="#f3d39b"/>' +
       // nom
       (name ? '<text x="40" y="44" font-family="Georgia, serif" font-style="italic" font-size="30" fill="#2b2a28">pour ' + name + '</text>' : '') +
       // branches
-      '<g fill="none" stroke="#5f7a5c" stroke-width="5" stroke-linecap="round">' +
+      '<g fill="none" stroke="#6d8c69" stroke-width="5" stroke-linecap="round">' +
       '<path d="M300 205 C290 150 260 120 236 92"/><path d="M302 205 C310 140 330 100 360 70"/><path d="M304 205 C330 170 370 150 402 150"/>' +
       '</g>' +
-      '<g fill="#5f7a5c">' +
+      '<g fill="#6d8c69">' +
       '<ellipse cx="236" cy="90" rx="20" ry="9" transform="rotate(-35 236 90)"/>' +
       '<ellipse cx="262" cy="128" rx="18" ry="8" transform="rotate(30 262 128)"/>' +
       '<ellipse cx="360" cy="68" rx="20" ry="9" transform="rotate(-60 360 68)"/>' +
@@ -901,7 +901,7 @@
       '<ellipse cx="364" cy="160" rx="16" ry="7" transform="rotate(40 364 160)"/>' +
       '</g>' +
       // table
-      '<rect x="0" y="432" width="600" height="168" fill="#5f7a5c"/>' +
+      '<rect x="0" y="432" width="600" height="168" fill="#6d8c69"/>' +
       '<rect x="0" y="426" width="600" height="12" fill="#2b2a28" opacity=".85"/>' +
       // vase
       '<path d="M262 205 C262 240 220 255 205 300 C185 360 215 425 255 432 L345 432 C385 425 415 360 395 300 C380 255 338 240 338 205 Z" fill="url(#vase)"/>' +
@@ -909,19 +909,19 @@
       '<path d="M180 300 q30 -18 60 0 t60 0 t60 0 t60 0"/><path d="M180 350 q30 18 60 0 t60 0 t60 0 t60 0"/>' +
       '</g>' +
       '<g clip-path="url(#vclip)" fill="#f4ecdf" opacity=".85"><circle cx="270" cy="395" r="7"/><circle cx="300" cy="400" r="7"/><circle cx="330" cy="395" r="7"/></g>' +
-      '<ellipse cx="300" cy="205" rx="40" ry="9" fill="#7f3a20"/>' +
+      '<ellipse cx="300" cy="205" rx="40" ry="9" fill="#a85e46"/>' +
       // bol à gauche
-      '<path d="M66 392 h112 q0 40 -56 40 q-56 0 -56 -40 Z" fill="#c4673f"/>' +
+      '<path d="M66 392 h112 q0 40 -56 40 q-56 0 -56 -40 Z" fill="#e29578"/>' +
       '<path d="M80 404 h84" stroke="#f4ecdf" stroke-width="4" stroke-dasharray="6 7"/>' +
       // tasse à droite
       '<path d="M430 364 h92 v38 a28 28 0 0 1 -28 28 h-36 a28 28 0 0 1 -28 -28 Z" fill="#fbf6ee"/>' +
       '<path d="M522 376 a18 18 0 0 1 0 36" fill="none" stroke="#fbf6ee" stroke-width="8"/>' +
-      '<path d="M446 384 h60" stroke="#c4673f" stroke-width="5"/>' +
+      '<path d="M446 384 h60" stroke="#e29578" stroke-width="5"/>' +
       '<g fill="none" stroke="#2b2a28" stroke-width="4" stroke-linecap="round" opacity=".5">' +
       '<path d="M458 350 q-10 -14 0 -28 t0 -28"/><path d="M484 350 q-10 -14 0 -28 t0 -28"/></g>' +
       // petits cœurs et étoiles
-      '<path d="M548 262 c-10 -14 -30 -4 -22 12 l22 20 l22 -20 c8 -16 -12 -26 -22 -12 Z" fill="#c4673f"/>' +
-      '<path d="M86 340 l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 l14 -6 Z" fill="#d39b3a"/>' +
+      '<path d="M548 262 c-10 -14 -30 -4 -22 12 l22 20 l22 -20 c8 -16 -12 -26 -22 -12 Z" fill="#e29578"/>' +
+      '<path d="M86 340 l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 l14 -6 Z" fill="#eac07a"/>' +
       '<path d="M418 252 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4 Z" fill="#2b2a28" opacity=".6"/>' +
       // titre
       '<text x="300" y="518" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="54" fill="#fbf6ee">' + title + '</text>' +
@@ -1069,42 +1069,102 @@
      ====================================================================== */
   var STICKER_ART = {
     cup: [
-      { d: 'M14 80 H76 C74 86 66 88 45 88 C24 88 16 86 14 80 Z', fill: '#8fa58a' },
-      { d: 'M68 44 C80 44 82 62 68 63', stroke: '#c4673f', sw: 6 },
-      { d: 'M20 38 H68 V58 C68 70 59 78 47 78 H41 C29 78 20 70 20 58 Z', fill: '#c4673f' },
+      { d: 'M14 80 H76 C74 86 66 88 45 88 C24 88 16 86 14 80 Z', fill: '#a9c5a6' },
+      { d: 'M68 44 C80 44 82 62 68 63', stroke: '#e29578', sw: 6 },
+      { d: 'M20 38 H68 V58 C68 70 59 78 47 78 H41 C29 78 20 70 20 58 Z', fill: '#e29578' },
       { d: 'M20 48 H68', stroke: '#f4ecdf', sw: 4 },
       { d: 'M36 30 C30 24 42 18 36 10 M50 30 C44 24 56 18 50 10', stroke: '#2b2a28', sw: 3 }
     ],
     lock: [
       { d: 'M32 46 V34 C32 14 68 14 68 34 V46', stroke: '#8c8579', sw: 8 },
-      { d: 'M22 44 H78 V80 C78 84 75 86 72 86 H28 C25 86 22 84 22 80 Z', fill: '#d39b3a' },
+      { d: 'M22 44 H78 V80 C78 84 75 86 72 86 H28 C25 86 22 84 22 80 Z', fill: '#eac07a' },
       { d: 'M44 60 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z M47 64 H53 L54 75 H46 Z', fill: '#2b2a28' }
     ],
     vase: [
-      { d: 'M40 14 H60 V22 C60 30 76 36 76 56 C76 74 66 86 50 86 C34 86 24 74 24 56 C24 36 40 30 40 22 Z', fill: '#c4673f' },
+      { d: 'M40 14 H60 V22 C60 30 76 36 76 56 C76 74 66 86 50 86 C34 86 24 74 24 56 C24 36 40 30 40 22 Z', fill: '#e29578' },
       { d: 'M26 50 C38 44 62 56 74 50 M27 64 C40 58 60 70 73 64', stroke: '#f4ecdf', sw: 4 },
-      { d: 'M37 14 H63', stroke: '#a5512f', sw: 5 }
+      { d: 'M37 14 H63', stroke: '#b96a52', sw: 5 }
     ],
     teapot: [
-      { d: 'M24 56 C14 54 10 44 6 40 C14 44 18 50 26 50 Z', fill: '#8fa58a' },
-      { d: 'M76 48 C90 48 90 72 74 72', stroke: '#5f7a5c', sw: 6 },
-      { d: 'M24 50 C24 34 76 34 76 50 V66 C76 78 66 84 50 84 C34 84 24 78 24 66 Z', fill: '#8fa58a' },
-      { d: 'M38 38 C38 28 62 28 62 38 Z M46 26 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z', fill: '#5f7a5c' },
+      { d: 'M24 56 C14 54 10 44 6 40 C14 44 18 50 26 50 Z', fill: '#a9c5a6' },
+      { d: 'M76 48 C90 48 90 72 74 72', stroke: '#6d8c69', sw: 6 },
+      { d: 'M24 50 C24 34 76 34 76 50 V66 C76 78 66 84 50 84 C34 84 24 78 24 66 Z', fill: '#a9c5a6' },
+      { d: 'M38 38 C38 28 62 28 62 38 Z M46 26 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z', fill: '#6d8c69' },
       { d: 'M38 60 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M48 64 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M58 60 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z', fill: '#f4ecdf' }
     ],
     heart: [
-      { d: 'M50 86 C20 66 10 50 14 34 C18 20 38 16 50 32 C62 16 82 20 86 34 C90 50 80 66 50 86 Z', fill: '#c4673f' },
+      { d: 'M50 86 C20 66 10 50 14 34 C18 20 38 16 50 32 C62 16 82 20 86 34 C90 50 80 66 50 86 Z', fill: '#e29578' },
       { d: 'M26 36 C28 29 34 26 40 28', stroke: '#f4ecdf', sw: 4 }
     ],
     star: [
-      { d: 'M50 10 L60 38 L90 40 L66 58 L74 88 L50 70 L26 88 L34 58 L10 40 L40 38 Z', fill: '#d39b3a' },
+      { d: 'M50 10 L60 38 L90 40 L66 58 L74 88 L50 70 L26 88 L34 58 L10 40 L40 38 Z', fill: '#eac07a' },
       { d: 'M50 30 L54 44 L66 46', stroke: '#f4ecdf', sw: 3 }
     ],
     brush: [
       { d: 'M70 14 L82 26 L46 62 L38 54 Z', fill: '#8c6a4a' },
-      { d: 'M38 54 L46 62 C44 74 30 84 16 84 C18 72 26 58 38 54 Z', fill: '#c4673f' }
+      { d: 'M38 54 L46 62 C44 74 30 84 16 84 C18 72 26 58 38 54 Z', fill: '#e29578' }
     ]
   };
+
+  // Formes utilitaires pour les stickers dessinés en code.
+  function circ(cx, cy, r) {
+    return 'M' + (cx - r) + ' ' + cy + ' a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0 a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0 Z';
+  }
+  function spiralArm(offset) {
+    var d = '';
+    for (var i = 0; i <= 28; i++) {
+      var t = i / 28;
+      var a = offset + t * Math.PI * 1.55;
+      var r = 3 + t * 30;
+      var x = 50 + Math.cos(a) * r, y = 50 + Math.sin(a) * r;
+      d += (i ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    return d;
+  }
+
+  STICKER_ART.triskel = [
+    { d: circ(50, 50, 42), fill: '#f3d39b' },
+    { d: spiralArm(0) + ' ' + spiralArm(Math.PI * 2 / 3) + ' ' + spiralArm(Math.PI * 4 / 3), stroke: '#6d8c69', sw: 6 }
+  ];
+  STICKER_ART.house = [
+    { d: 'M22 50 L50 24 L78 50 V84 H22 Z', fill: '#e29578' },
+    { d: 'M14 52 L50 18 L86 52', stroke: '#b96a52', sw: 7 },
+    { d: 'M44 84 V64 H56 V84 Z', fill: '#6d8c69' },
+    { d: 'M27 57 H39 V69 H27 Z M61 57 H73 V69 H61 Z', fill: '#fffaf3' },
+    { d: 'M50 47 C46 42 40 45 43 50 L50 56 L57 50 C60 45 54 42 50 47 Z', fill: '#fffaf3' }
+  ];
+  STICKER_ART.croissant = [
+    { d: 'M12 62 C12 36 38 20 60 24 C82 28 92 48 88 64 C80 54 68 50 60 52 C52 46 38 46 30 54 C24 56 18 59 12 62 Z', fill: '#eac07a' },
+    { d: 'M38 30 C43 38 43 46 39 51 M56 27 C57 37 55 44 53 50 M72 33 C69 41 66 48 63 53', stroke: '#b98a3e', sw: 3 }
+  ];
+  STICKER_ART.balloon = [
+    { d: 'M43 74 L45 84 M57 74 L55 84', stroke: '#8c8579', sw: 2 },
+    { d: 'M50 8 C74 8 86 26 82 44 C78 58 62 66 58 74 H42 C38 66 22 58 18 44 C14 26 26 8 50 8 Z', fill: '#e29578' },
+    { d: 'M50 8 C38 24 38 54 44 74 M50 8 C62 24 62 54 56 74', stroke: '#fffaf3', sw: 4 },
+    { d: 'M41 84 H59 V95 H41 Z', fill: '#b96a52' }
+  ];
+  STICKER_ART.mountain = [
+    { d: 'M6 80 L36 32 L50 52 L62 36 L94 80 Z', fill: '#9cc3dd' },
+    { d: 'M36 32 L44 45 L38 44 L32 50 L28 45 Z M62 36 L70 47 L64 46 L58 51 L55 46 Z', fill: '#fffaf3' },
+    { d: 'M18 90 L62 78 M24 95 L68 83', stroke: '#e29578', sw: 4 }
+  ];
+  STICKER_ART.ferris = [
+    { d: 'M50 46 L28 92 M50 46 L72 92 M22 92 H78', stroke: '#b96a52', sw: 5 },
+    { d: circ(50, 46, 32), stroke: '#6d8c69', sw: 5 },
+    { d: 'M50 14 V78 M18 46 H82 M27 23 L73 69 M73 23 L27 69', stroke: '#6d8c69', sw: 2.5 },
+    { d: circ(50, 14, 5) + ' ' + circ(82, 46, 5) + ' ' + circ(50, 78, 5) + ' ' + circ(18, 46, 5) + ' ' +
+         circ(73, 23, 5) + ' ' + circ(27, 23, 5) + ' ' + circ(73, 69, 5) + ' ' + circ(27, 69, 5), fill: '#e29578' },
+    { d: circ(50, 46, 5), fill: '#eac07a' }
+  ];
+  STICKER_ART.pasta = [
+    { d: 'M80 18 L66 50', stroke: '#8c8579', sw: 3 },
+    { d: 'M8 62 C8 50 92 50 92 62 C92 82 8 82 8 62 Z', fill: '#9cc3dd' },
+    { d: 'M18 62 C18 55 82 55 82 62 C82 73 18 73 18 62 Z', fill: '#fffaf3' },
+    { d: 'M24 60 C26 40 40 30 50 30 C60 30 74 40 76 60 Z', fill: '#eac07a' },
+    { d: 'M32 52 C38 44 44 56 50 46 C56 38 62 52 68 46 M30 58 C38 52 46 60 54 54 C60 50 66 58 72 54', stroke: '#c99a4a', sw: 2.5 },
+    { d: circ(50, 38, 5), fill: '#d9604a' },
+    { d: 'M54 32 C60 26 66 28 64 32 C60 35 56 35 54 32 Z', fill: '#6d8c69' }
+  ];
 
   function stickerSVG(name) {
     var parts = STICKER_ART[name] || STICKER_ART.star;
@@ -1203,8 +1263,8 @@
     ctx.drawImage(this.tmp, 0, 0);
     if (this.glow && !this.done) {
       var g = ctx.createRadialGradient(this.glow[0], this.glow[1], 0, this.glow[0], this.glow[1], w * 0.16);
-      g.addColorStop(0, 'rgba(211,155,58,0.28)');
-      g.addColorStop(1, 'rgba(211,155,58,0)');
+      g.addColorStop(0, 'rgba(234,192,122,0.28)');
+      g.addColorStop(1, 'rgba(234,192,122,0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
     }
@@ -1957,10 +2017,10 @@
     var deco = decor.map(function (d) {
       var c = P(d.lat, d.lng);
       var r = Math.max(6, (d.r || 100) * unitsPerMeter);
-      var fill = d.type === 'water' ? '#9fbcc2' : '#8fa58a';
+      var fill = d.type === 'water' ? '#9fbcc2' : '#a9c5a6';
       return '<ellipse cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" rx="' + f(r * 1.25) + '" ry="' + f(r * 0.8) +
         '" fill="' + fill + '" fill-opacity="' + (d.type === 'water' ? 0.55 : 0.35) + '"/>' +
-        (d.label ? '<text x="' + f(c[0]) + '" y="' + f(c[1] + 3) + '" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9" fill="#5f7a5c">' + escXml(d.label) + '</text>' : '');
+        (d.label ? '<text x="' + f(c[0]) + '" y="' + f(c[1] + 3) + '" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9" fill="#6d8c69">' + escXml(d.label) + '</text>' : '');
     }).join('');
 
     var reached = places.filter(function (p) { return p.reached; });
@@ -1980,12 +2040,12 @@
       if (lastIndex > 0) {
         var d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
         for (var s = 0; s < lastIndex; s++) d += seg(s);
-        route += '<path d="' + d + '" fill="none" stroke="#c4673f" stroke-width="2.6" stroke-dasharray="6 6" stroke-linecap="round"/>';
+        route += '<path d="' + d + '" fill="none" stroke="#e29578" stroke-width="2.6" stroke-dasharray="6 6" stroke-linecap="round"/>';
       }
       if (animate) {
         var dl = 'M' + f(pts[n - 2][0]) + ' ' + f(pts[n - 2][1]) + seg(n - 2);
         defs = '<mask id="' + uid + '"><path class="map-draw" d="' + dl + '" fill="none" stroke="#fff" stroke-width="8" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></mask>';
-        route += '<path d="' + dl + '" fill="none" stroke="#c4673f" stroke-width="2.6" stroke-dasharray="6 6" stroke-linecap="round" mask="url(#' + uid + ')"/>';
+        route += '<path d="' + dl + '" fill="none" stroke="#e29578" stroke-width="2.6" stroke-dasharray="6 6" stroke-linecap="round" mask="url(#' + uid + ')"/>';
       }
     }
 
@@ -1993,7 +2053,7 @@
       var c = P(p.lat, p.lng);
       var isLast = i === reached.length - 1;
       return '<g class="map-pin' + (isLast && opts.animateLast ? ' is-new' : '') + '">' +
-        '<circle cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="9.5" fill="#fbf6ee" stroke="' + (isLast ? '#c4673f' : '#5f7a5c') + '" stroke-width="2.2"/>' +
+        '<circle cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="9.5" fill="#fbf6ee" stroke="' + (isLast ? '#e29578' : '#6d8c69') + '" stroke-width="2.2"/>' +
         '<text x="' + f(c[0]) + '" y="' + f(c[1] + 3.6) + '" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="10" fill="#2b2a28">' + escXml(p.num) + '</text>' +
         '<text x="' + f(c[0]) + '" y="' + f(c[1] + 22) + '" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="11" fill="#2b2a28" stroke="#f4ecdf" stroke-width="3" paint-order="stroke">' + escXml(p.label) + '</text>' +
         '</g>';
@@ -2014,7 +2074,258 @@
       '</svg>';
   }
 
+  /* ======================================================================
+     Vraie carte (tuiles OpenStreetMap / CARTO) dessinée sur <canvas>
+     - Le cadrage s’adapte aux lieux déjà atteints (pas de spoiler).
+     - Sans réseau ou si les tuiles échouent : carte illustrée de secours.
+     ====================================================================== */
+  function lngToX(lng, z) { return (lng + 180) / 360 * 256 * Math.pow(2, z); }
+  function latToY(lat, z) {
+    var s = Math.sin(lat * Math.PI / 180);
+    return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * Math.pow(2, z);
+  }
+
+  function loadTile(url, timeoutMs) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      var done = false;
+      var finish = function (ok) { if (done) return; done = true; resolve(ok ? img : null); };
+      img.crossOrigin = 'anonymous';
+      img.onload = function () { finish(true); };
+      img.onerror = function () { finish(false); };
+      setTimeout(function () { finish(false); }, timeoutMs || 7000);
+      img.src = url;
+    });
+  }
+
+  function bezierPoint(p0, c1, c2, p1, t) {
+    var u = 1 - t;
+    return [
+      u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0],
+      u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]
+    ];
+  }
+
+  // opts : { places, width, height, dpr, tiles, subdomains, attribution, title,
+  //          animateLast, fallbackSVG } → Promise<{ mode: 'tiles' | 'fallback' }>
+  function renderRealMap(canvas, opts) {
+    var W = opts.width, H = opts.height, dpr = opts.dpr || 1, pad = Math.round(Math.min(W, H) * 0.16);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var reached = opts.places.filter(function (p) { return p.reached; });
+    if (!reached.length) reached = opts.places.slice(0, 1);
+
+    // Zoom le plus fort qui contient tous les lieux atteints.
+    var z = 16, ext;
+    for (z = 16; z >= 10; z--) {
+      var xs = reached.map(function (p) { return lngToX(p.lng, z); });
+      var ys = reached.map(function (p) { return latToY(p.lat, z); });
+      ext = { minX: Math.min.apply(null, xs), maxX: Math.max.apply(null, xs), minY: Math.min.apply(null, ys), maxY: Math.max.apply(null, ys) };
+      if (ext.maxX - ext.minX <= W - pad * 2 && ext.maxY - ext.minY <= H - pad * 2) break;
+    }
+    if (reached.length === 1) z = Math.min(z, 15);
+    var cx = (ext.minX + ext.maxX) / 2, cy = (ext.minY + ext.maxY) / 2;
+    if (reached.length === 1) { cx = lngToX(reached[0].lng, z); cy = latToY(reached[0].lat, z); }
+    var ox = cx - W / 2, oy = cy - H / 2;
+    var P = function (p) { return [lngToX(p.lng, z) - ox, latToY(p.lat, z) - oy]; };
+
+    var tiles = [];
+    var subs = opts.subdomains || ['a'];
+    for (var tx = Math.floor(ox / 256); tx <= Math.floor((ox + W) / 256); tx++) {
+      for (var ty = Math.floor(oy / 256); ty <= Math.floor((oy + H) / 256); ty++) {
+        var url = String(opts.tiles)
+          .replace('{s}', subs[Math.abs(tx + ty) % subs.length])
+          .replace('{z}', z).replace('{x}', tx).replace('{y}', ty);
+        tiles.push({ x: tx, y: ty, url: url });
+      }
+    }
+
+    var base = document.createElement('canvas');
+    base.width = canvas.width;
+    base.height = canvas.height;
+    var bctx = base.getContext('2d');
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    return Promise.all(tiles.map(function (t) { return opts.tiles ? loadTile(t.url) : Promise.resolve(null); }))
+      .then(function (imgs) {
+        var loaded = imgs.filter(Boolean).length;
+        bctx.fillStyle = '#f6efe3';
+        bctx.fillRect(0, 0, W, H);
+        if (!loaded) {
+          if (!opts.fallbackSVG) return 'fallback';
+          return new Promise(function (resolve) {
+            var img = new Image();
+            img.onload = function () { bctx.drawImage(img, 0, 0, W, H); resolve('fallback'); };
+            img.onerror = function () { resolve('fallback'); };
+            img.src = opts.fallbackSVG;
+          });
+        }
+        imgs.forEach(function (img, i) {
+          if (img) bctx.drawImage(img, tiles[i].x * 256 - ox, tiles[i].y * 256 - oy, 256, 256);
+        });
+        // Voile pastel pour coller au carnet.
+        bctx.fillStyle = 'rgba(250,244,234,0.32)';
+        bctx.fillRect(0, 0, W, H);
+        return 'tiles';
+      })
+      .then(function (mode) {
+        var pts = mode === 'tiles' ? reached.map(P) : null;
+        var segs = [];
+        if (pts && pts.length >= 2) {
+          for (var i = 0; i < pts.length - 1; i++) {
+            var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+            segs.push([p1, [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6],
+              [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2]);
+          }
+        }
+        var animate = !!opts.animateLast && segs.length > 0;
+        var still = animate ? segs.slice(0, -1) : segs;
+
+        function strokeSegs(c, list, partial) {
+          if (!list.length && !partial) return;
+          c.save();
+          c.lineCap = 'round';
+          c.lineJoin = 'round';
+          var path = function () {
+            c.beginPath();
+            list.forEach(function (s) {
+              c.moveTo(s[0][0], s[0][1]);
+              c.bezierCurveTo(s[1][0], s[1][1], s[2][0], s[2][1], s[3][0], s[3][1]);
+            });
+            if (partial) {
+              c.moveTo(partial[0][0], partial[0][1]);
+              for (var k = 1; k < partial.length; k++) c.lineTo(partial[k][0], partial[k][1]);
+            }
+          };
+          path();
+          c.strokeStyle = 'rgba(255,255,255,0.85)';
+          c.lineWidth = 7;
+          c.stroke();
+          path();
+          c.setLineDash([7, 7]);
+          c.strokeStyle = '#c2654a';
+          c.lineWidth = 3.4;
+          c.stroke();
+          c.restore();
+        }
+
+        function drawMarkers(c, upto) {
+          if (mode !== 'tiles') return;
+          reached.slice(0, upto).forEach(function (p, i) {
+            var q = P(p);
+            var last = i === reached.length - 1;
+            c.save();
+            c.beginPath();
+            c.arc(q[0], q[1], 11, 0, Math.PI * 2);
+            c.fillStyle = '#fffaf3';
+            c.fill();
+            c.lineWidth = 3;
+            c.strokeStyle = last ? '#c2654a' : '#6d8c69';
+            c.stroke();
+            c.fillStyle = '#2b2a28';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.font = '700 11px "DM Sans", Helvetica, Arial, sans-serif';
+            c.fillText(String(p.num), q[0], q[1] + 0.5);
+            c.font = 'italic 600 13px Fraunces, Georgia, serif';
+            c.lineWidth = 4;
+            c.strokeStyle = 'rgba(255,250,243,0.95)';
+            c.strokeText(p.label, q[0], q[1] + 24);
+            c.fillText(p.label, q[0], q[1] + 24);
+            c.restore();
+          });
+        }
+
+        function drawLegend(c) {
+          c.save();
+          c.font = '500 9px "DM Sans", Helvetica, Arial, sans-serif';
+          var a = mode === 'tiles' ? (opts.attribution || '') : '';
+          if (a) {
+            var tw = c.measureText(a).width;
+            c.fillStyle = 'rgba(255,250,243,0.85)';
+            c.fillRect(W - tw - 10, H - 16, tw + 10, 16);
+            c.fillStyle = '#5a554e';
+            c.textAlign = 'right';
+            c.textBaseline = 'middle';
+            c.fillText(a, W - 5, H - 8);
+          }
+          if (opts.title && mode === 'tiles') {
+            c.font = 'italic 600 15px Fraunces, Georgia, serif';
+            c.textAlign = 'left';
+            c.textBaseline = 'alphabetic';
+            c.lineWidth = 4;
+            c.strokeStyle = 'rgba(255,250,243,0.95)';
+            c.strokeText(opts.title, 10, 22);
+            c.fillStyle = '#2b2a28';
+            c.fillText(opts.title, 10, 22);
+          }
+          c.restore();
+        }
+
+        strokeSegs(bctx, still, null);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(base, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (!animate || mode !== 'tiles') {
+          drawMarkers(ctx, reached.length);
+          drawLegend(ctx);
+          return { mode: mode };
+        }
+        var last = segs[segs.length - 1];
+        drawMarkers(ctx, reached.length - 1);
+        drawLegend(ctx);
+        return new Promise(function (resolve) {
+          var start = 0;
+          var DUR = 2000;
+          var frame = function (ts) {
+            if (!start) start = ts;
+            var t = Math.min(1, (ts - start) / DUR);
+            var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            var partial = [];
+            for (var k = 0; k <= 40; k++) partial.push(bezierPoint(last[0], last[1], last[2], last[3], e * k / 40));
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(base, 0, 0);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            strokeSegs(ctx, [], partial);
+            drawMarkers(ctx, t >= 1 ? reached.length : reached.length - 1);
+            drawLegend(ctx);
+            if (t < 1 && document.body.contains(canvas)) requestAnimationFrame(frame);
+            else resolve({ mode: mode });
+          };
+          setTimeout(function () { requestAnimationFrame(frame); }, 400);
+        });
+      });
+  }
+
+  /* ======================================================================
+     Galerie secrète : déchiffrement AES-GCM (Web Crypto)
+     Format du fichier : 12 octets d’IV + données chiffrées.
+     ====================================================================== */
+  function b64urlToBytes(s) {
+    s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function decryptBundle(keyB64, buffer) {
+    if (!window.crypto || !window.crypto.subtle) return Promise.reject(new Error('Chiffrement indisponible'));
+    var bytes = new Uint8Array(buffer);
+    return window.crypto.subtle.importKey('raw', b64urlToBytes(keyB64), { name: 'AES-GCM' }, false, ['decrypt'])
+      .then(function (key) {
+        return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12));
+      })
+      .then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
+  }
+
   window.MiniGames = {
+    renderRealMap: renderRealMap,
+    decryptBundle: decryptBundle,
     stickerURL: stickerURL,
     stickerNames: Object.keys(STICKER_ART),
     InkReveal: InkReveal,

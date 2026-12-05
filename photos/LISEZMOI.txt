@@ -1,0 +1,3 @@
+Dépose ici le fichier souvenirs.bin produit par outils/chiffrer-photos.html.
+Ce fichier est chiffré : sans le lien du QR code (qui contient la clé après le #), il est illisible.
+Ne mets JAMAIS de photos en clair (.jpg, .png…) dans ce dossier.

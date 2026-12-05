@@ -303,7 +303,8 @@
 
   function renderChrome() {
     $('#brand').textContent = CFG.siteTitle;
-    $('#brand-sub').textContent = CFG.siteSubtitle;
+    $('#brand-sub').textContent = CFG.siteSubtitle || '';
+    $('#brand-sub').hidden = !CFG.siteSubtitle;
     document.title = CFG.siteTitle;
     $('#foot').innerHTML = ornament('ornament-sm') + '<p>' + esc(CFG.footerText) + '</p>';
   }
@@ -345,7 +346,9 @@
       '</div>' +
       '<p class="scratch-note" id="scratch-note"' + (done ? '' : ' hidden') + '>' + icon('ico-heart', 'inline-icon') + esc(S.revealedNote) + '</p>' +
       '</div>' +
+      '<div class="card gallery-secret" id="secret-gallery" hidden></div>' +
       '</section>';
+    renderSecretGallery($('#secret-gallery'));
 
     // Compte à rebours
     var cells = {};
@@ -576,6 +579,7 @@
       '<button type="button" class="btn btn-primary btn-block" id="radar-start">' + icon('ico-pin') + '<span>Activer le radar</span></button>' +
       '<p class="muted tiny center">Déblocage automatique à moins de ' + radius + ' m du lieu.</p>' +
       '</div>' +
+      transitBlock(g) +
       rescueBlock() +
       '</section>';
 
@@ -671,6 +675,7 @@
     document.addEventListener('visibilitychange', onVisibility);
 
     openRescue = wireRescue(g.rescueCode, unlock);
+    wireTransit(g);
 
     onCleanup(function () {
       document.removeEventListener('visibilitychange', onVisibility);
@@ -993,7 +998,7 @@
           onCleanup(function () { URL.revokeObjectURL(preview); });
           if (ok) {
             resultEl.innerHTML = '<img class="color-preview" src="' + preview + '" alt="">' +
-              '<p class="color-verdict is-ok">' + icon('ico-check', 'inline-icon') + 'Parfait, c’est bien du ' + esc(c.colorName) + ' !</p>';
+              '<p class="color-verdict is-ok">' + icon('ico-check', 'inline-icon') + 'Parfait, c’est la bonne couleur : ' + esc(c.colorName) + ' !</p>';
             MG.Sound.success();
             vibrate([20, 40, 20]);
             $('#color-actions').hidden = true;
@@ -1012,7 +1017,7 @@
           state.p.colorTries[key] = tries;
           save();
           resultEl.innerHTML = '<img class="color-preview" src="' + preview + '" alt="">' +
-            '<p class="color-verdict">Presque… pas assez de ' + esc(c.colorName) + ' sur cette photo. Approche-toi davantage de l’objet !</p>';
+            '<p class="color-verdict">Presque… pas assez de couleur « ' + esc(c.colorName) + ' » sur cette photo. Approche-toi de l’objet !</p>';
           MG.Sound.error();
           vibrate(80);
           showSkip();
@@ -1026,7 +1031,7 @@
 
   /* --- Dessin libre --- */
   function renderDrawing(box, step, c, key, idx) {
-    var colors = c.colors && c.colors.length ? c.colors : ['#2b2a28', '#c4673f', '#8fa58a', '#d39b3a'];
+    var colors = c.colors && c.colors.length ? c.colors : ['#2b2a28', '#e29578', '#a9c5a6', '#eac07a'];
     var sizes = [['Fin', 0.008], ['Moyen', 0.016], ['Épais', 0.032]];
     box.innerHTML =
       '<p class="card-label">' + icon('ico-spark', 'inline-icon') + 'Page à dessiner</p>' +
@@ -1260,11 +1265,126 @@
     return MG.buildMapSVG({ places: mapPlaces(), decor: CFG.map.decor, title: CFG.map.title, animateLast: animateLast });
   }
 
+  // Dessine la vraie carte dans un canvas (repli : carte illustrée).
+  function drawMap(canvas, width, height, dpr, animateLast) {
+    return MG.renderRealMap(canvas, {
+      places: mapPlaces(),
+      width: width,
+      height: height,
+      dpr: dpr,
+      tiles: CFG.map.tiles,
+      subdomains: CFG.map.subdomains,
+      attribution: CFG.map.attribution,
+      title: CFG.map.title,
+      animateLast: animateLast,
+      fallbackSVG: svgDataURL(mapSVG(false))
+    });
+  }
+
   function renderMap(container, animateLast) {
     if (!CFG.map) { container.remove(); return; }
     container.innerHTML =
       '<p class="card-label">' + icon('ico-pin', 'inline-icon') + esc(UI.mapTitle || 'La carte') + '</p>' +
-      '<div class="map-frame">' + mapSVG(animateLast) + '</div>';
+      '<div class="map-frame"><canvas class="map-canvas" aria-label="Carte de la journée"></canvas></div>';
+    var canvas = container.querySelector('canvas');
+    var w = canvas.clientWidth || 320;
+    drawMap(canvas, w, Math.round(w * 0.75), Math.min(window.devicePixelRatio || 1, 2), animateLast)
+      .catch(function () { container.querySelector('.map-frame').innerHTML = mapSVG(false); });
+  }
+
+  /* ======================================================================
+     Itinéraire en transports
+     ====================================================================== */
+  function transitBlock(g) {
+    var T = CFG.transit;
+    if (!T) return '';
+    return '<div class="card transit-card">' +
+      '<p class="card-label">' + icon('ico-pin', 'inline-icon') + esc(T.title) + '</p>' +
+      (g.transitNote ? '<p class="small">' + esc(g.transitNote) + '</p>' : '') +
+      '<button type="button" class="btn btn-ghost btn-block" id="transit-btn">' + esc(T.buttonLabel) + '</button>' +
+      '</div>';
+  }
+
+  function transitURL(g) {
+    return IS_IOS
+      ? 'https://maps.apple.com/?daddr=' + g.lat + ',' + g.lng + '&dirflg=r'
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + g.lat + ',' + g.lng + '&travelmode=transit';
+  }
+
+  function wireTransit(g) {
+    var btn = $('#transit-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      modal({
+        title: CFG.transit.title,
+        html: '<p>' + esc(CFG.transit.confirmText) + '</p>',
+        actions: [
+          { label: 'Non, je cherche', value: false },
+          // Ouverture dans le même geste que le clic (sinon bloquée par Safari).
+          { label: 'Ouvrir', value: true, primary: true, onClick: function () { window.open(transitURL(g), '_blank', 'noopener'); } }
+        ]
+      });
+    });
+  }
+
+  /* ======================================================================
+     Galerie secrète (photos chiffrées, clé dans le lien du QR code)
+     ====================================================================== */
+  var GALLERY_KEY = CFG.storageKey + ':gallery-key';
+
+  function captureGalleryKey() {
+    var m = /[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash || '');
+    if (!m) return;
+    try { localStorage.setItem(GALLERY_KEY, m[1]); } catch (e) { /* ignoré */ }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignoré */ }
+  }
+
+  function galleryKey() {
+    try { return localStorage.getItem(GALLERY_KEY); } catch (e) { return null; }
+  }
+
+  var galleryCache = null;
+  function loadGallery() {
+    var G = CFG.secretGallery;
+    var key = galleryKey();
+    if (!G || !G.file || !key) return Promise.resolve(null);
+    if (galleryCache) return galleryCache;
+    galleryCache = fetch(G.file, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('absent'); return r.arrayBuffer(); })
+      .then(function (buf) { return MG.decryptBundle(key, buf); })
+      .catch(function () { galleryCache = null; return null; });
+    return galleryCache;
+  }
+
+  function renderSecretGallery(box) {
+    loadGallery().then(function (bundle) {
+      if (!bundle || !bundle.photos || !bundle.photos.length || !document.body.contains(box)) return;
+      var G = CFG.secretGallery;
+      var photos = bundle.photos;
+      box.hidden = false;
+      box.innerHTML =
+        '<p class="kicker">Rien que pour toi</p>' +
+        '<h3 class="h3">' + esc(G.title) + '</h3>' +
+        '<p class="muted small">' + esc(G.intro) + '</p>' +
+        '<div class="slides" id="slides">' + photos.map(function (ph, i) {
+          return '<figure class="slide"><div class="polaroid" style="--rot:' + hashRot('g' + i) + 'deg">' +
+            '<div class="polaroid-img"><img src="data:' + esc(ph.type || 'image/jpeg') + ';base64,' + ph.data + '" alt="' + esc(ph.caption || '') + '" loading="lazy"></div>' +
+            '<figcaption><span class="polaroid-caption">' + esc(ph.caption || '') + '</span></figcaption></div></figure>';
+        }).join('') + '</div>' +
+        '<div class="slides-nav"><button type="button" class="btn btn-ghost btn-sm" id="slide-prev" aria-label="Photo précédente">' + icon('ico-chevron-up', 'rot-left') + '</button>' +
+        '<span class="slides-count" id="slides-count">1 / ' + photos.length + '</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="slide-next" aria-label="Photo suivante">' + icon('ico-chevron-up', 'rot-right') + '</button></div>';
+      var track = $('#slides');
+      var count = $('#slides-count');
+      var current = function () { return Math.round(track.scrollLeft / track.clientWidth); };
+      var go = function (d) {
+        var i = Math.max(0, Math.min(photos.length - 1, current() + d));
+        track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+      };
+      track.addEventListener('scroll', function () { count.textContent = (current() + 1) + ' / ' + photos.length; }, { passive: true });
+      $('#slide-prev').addEventListener('click', function () { go(-1); });
+      $('#slide-next').addEventListener('click', function () { go(1); });
+    });
   }
 
   /* ======================================================================
@@ -1273,9 +1393,10 @@
   function earnedStickers() {
     var list = [];
     CFG.steps.forEach(function (s, i) {
-      if (!s.sticker) return;
+      var arts = s.stickers || (s.sticker ? [s.sticker] : []);
       var done = state.p.finished || i < state.p.currentStep || (i === state.p.currentStep && state.p.phase === 'done');
-      if (done) list.push({ id: s.id, art: s.sticker });
+      if (!done) return;
+      arts.forEach(function (art) { list.push({ id: s.id + ':' + art, art: art, step: s.id }); });
     });
     if (state.p.candlesOut && CFG.finale.cake && CFG.finale.cake.sticker) list.push({ id: 'bougies', art: CFG.finale.cake.sticker });
     return list;
@@ -1298,7 +1419,7 @@
       (tray.length
         ? '<div class="sticker-tray"><p class="small muted">' + esc(UI.stickerHint || '') + '</p><div class="sticker-tray-items">' +
           tray.map(function (s) {
-            return '<img class="sticker sticker-new' + (s.id === highlightId ? ' is-fresh' : '') + '" draggable="false" data-id="' + s.id +
+            return '<img class="sticker sticker-new' + (s.step === highlightId || s.id === highlightId ? ' is-fresh' : '') + '" draggable="false" data-id="' + s.id +
               '" src="' + MG.stickerURL(s.art) + '" alt="Nouveau sticker" style="--rot:' + stickerRot(s.id) + 'deg">';
           }).join('') + '</div></div>'
         : '');
@@ -1433,7 +1554,7 @@
       '<p class="develop-hint">' + esc(UI.developHint || 'Secoue ton téléphone pour développer la photo.') + '</p>' +
       '<div class="develop-meter"><div class="develop-fill"></div></div>' +
       '<div class="photo-actions">' +
-      (MG.ShakeDeveloper.supported() ? '<button type="button" class="btn btn-primary btn-sm" id="shake-btn-' + meta.id + '">' + esc(UI.developButton || 'Secouer') + '</button>' : '') +
+      (CFG.photo.developMode === 'shake' && MG.ShakeDeveloper.supported() ? '<button type="button" class="btn btn-primary btn-sm" id="shake-btn-' + meta.id + '">' + esc(UI.developButton || 'Secouer') + '</button>' : '') +
       '</div>' +
       '<p class="muted tiny center">' + esc(UI.developTap || 'ou tapote la photo') + '</p>';
     var pol = slot.querySelector('.polaroid');
@@ -1578,7 +1699,9 @@
         if (!list.length) { toast('Prends au moins une photo d’abord.', 'error'); return; }
         btn.disabled = true;
         label.textContent = 'Assemblage de la planche…';
-        return buildContactSheet(list).then(function (blob) {
+        return buildContactSheet(list).catch(function () {
+          return buildContactSheet(list, { noMap: true });
+        }).then(function (blob) {
           return deliverFile(blob, (CFG.photo.fileNamePrefix || 'carnet') + '-planche-souvenir.png', F.sheetTitle);
         }).then(function (res) {
           if (res === 'downloaded') toast('Planche souvenir téléchargée.');
@@ -1694,13 +1817,16 @@
       '<div class="candles">' + candles + '</div>' +
       '<svg class="cake-body" viewBox="0 0 300 150" aria-hidden="true">' +
       '<ellipse cx="150" cy="138" rx="140" ry="10" fill="#2b2a28" opacity=".08"/>' +
-      '<rect x="40" y="70" width="220" height="64" rx="10" fill="#c4673f"/>' +
+      '<rect x="40" y="70" width="220" height="64" rx="10" fill="#e29578"/>' +
       '<path d="M40 86 C60 100 80 76 100 92 C120 106 140 78 160 94 C180 108 200 80 220 94 C238 104 250 86 260 88 V78 H40 Z" fill="#fbf6ee"/>' +
-      '<rect x="60" y="20" width="180" height="56" rx="10" fill="#e3b46a"/>' +
+      '<rect x="60" y="20" width="180" height="56" rx="10" fill="#f3d39b"/>' +
       '<path d="M60 32 C80 46 100 22 120 38 C140 52 160 24 180 40 C200 54 220 26 240 36 V28 H60 Z" fill="#fbf6ee"/>' +
-      '<g fill="#8fa58a"><circle cx="90" cy="58" r="4"/><circle cx="150" cy="60" r="4"/><circle cx="210" cy="58" r="4"/></g>' +
-      '<g fill="#fbf6ee"><circle cx="80" cy="112" r="4"/><circle cx="130" cy="116" r="4"/><circle cx="180" cy="112" r="4"/><circle cx="230" cy="116" r="4"/></g>' +
+      '<g fill="#a9c5a6"><circle cx="90" cy="58" r="4"/><circle cx="150" cy="60" r="4"/><circle cx="210" cy="58" r="4"/></g>' +
+      (K.age
+        ? '<g fill="#fffaf3"><circle cx="80" cy="112" r="4"/><circle cx="220" cy="112" r="4"/></g>'
+        : '<g fill="#fffaf3"><circle cx="80" cy="112" r="4"/><circle cx="130" cy="116" r="4"/><circle cx="180" cy="112" r="4"/><circle cx="230" cy="116" r="4"/></g>') +
       '<rect x="20" y="132" width="260" height="8" rx="4" fill="#8c8579"/>' +
+      (K.age ? '<text x="150" y="128" text-anchor="middle" class="cake-age">' + esc(K.age) + '</text>' : '') +
       '</svg>' +
       '</div>' +
       '<div class="blow-meter" id="blow-meter" hidden><div class="blow-fill" id="blow-fill"></div></div>' +
@@ -1797,12 +1923,18 @@
   /* ======================================================================
      Planche souvenir PNG (assemblée sur <canvas>)
      ====================================================================== */
-  function buildContactSheet(list) {
+  function buildContactSheet(list, opts) {
+    opts = opts || {};
     var F = CFG.finale;
     list = list.filter(function (r) { return state.p.developed[r.id] !== false; });
     var earned = earnedStickers();
     var stickerImgs = earned.map(function (s) { return loadImage(MG.stickerURL(s.art)).catch(function () { return null; }); });
-    var mapPromise = CFG.map ? loadImage(svgDataURL(mapSVG(false))).catch(function () { return null; }) : Promise.resolve(null);
+    var mapPromise = CFG.map && !opts.noMap
+      ? (function () {
+          var c = document.createElement('canvas');
+          return drawMap(c, 650, 488, 2, false).then(function () { return c; }).catch(function () { return null; });
+        })()
+      : Promise.resolve(null);
     return ensureFonts().then(function () {
       return Promise.all([
         Promise.all(list.map(function (rec) { return loadBlobImage(rec.blob); })),
@@ -1851,7 +1983,7 @@
       // En-tête
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#c4673f';
+      ctx.fillStyle = '#e29578';
       ctx.font = '500 30px "DM Sans", system-ui, sans-serif';
       ctx.fillText(F.sheetSubtitle.toUpperCase(), W / 2, 150);
       ctx.fillStyle = '#2b2a28';
@@ -1920,7 +2052,7 @@
       if (earned.length) {
         y += 110;
         var bx = (W - boardW) / 2;
-        ctx.fillStyle = '#5f7a5c';
+        ctx.fillStyle = '#6d8c69';
         ctx.textAlign = 'center';
         ctx.font = '700 26px "DM Sans", system-ui, sans-serif';
         ctx.fillText((UI.stickerBoardTitle || 'Stickers').toUpperCase(), W / 2, y - 24);
@@ -1962,12 +2094,16 @@
       images.forEach(function (im) { URL.revokeObjectURL(im.url); });
 
       return new Promise(function (resolve, reject) {
-        canvas.toBlob(function (blob) {
-          canvas.width = 0;
-          canvas.height = 0;
-          if (blob) resolve(blob);
-          else reject(new Error('Export PNG impossible'));
-        }, 'image/png');
+        try {
+          canvas.toBlob(function (blob) {
+            canvas.width = 0;
+            canvas.height = 0;
+            if (blob) resolve(blob);
+            else reject(new Error('Export PNG impossible'));
+          }, 'image/png');
+        } catch (err) {
+          reject(err);   // canvas « contaminé » : on réessaiera sans la carte
+        }
       });
     });
   }
@@ -1986,7 +2122,7 @@
     ctx.save();
     ctx.translate(x + 65, y + 18);
     ctx.rotate(deg * Math.PI / 180);
-    ctx.fillStyle = 'rgba(211,155,58,0.45)';
+    ctx.fillStyle = 'rgba(234,192,122,0.45)';
     ctx.fillRect(-65, -18, 130, 36);
     ctx.restore();
   }
@@ -2002,8 +2138,8 @@
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(s, s);
-    ctx.strokeStyle = '#8fa58a';
-    ctx.fillStyle = '#8fa58a';
+    ctx.strokeStyle = '#a9c5a6';
+    ctx.fillStyle = '#a9c5a6';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(-90, 0); ctx.lineTo(-20, 0);
@@ -2105,6 +2241,11 @@
       '<div><dt>Heure réelle</dt><dd>' + realMode + '</dd></div>' +
       '<div><dt>Ouverture</dt><dd>' + esc(formatUnlock()) + '</dd></div>' +
       '</dl>' +
+      '<p class="card-label">Codes de secours</p>' +
+      '<div class="dev-codes">' + CFG.steps.filter(function (s) { return s.gps; }).map(function (s) {
+        return '<div><span>' + esc(s.mapLabel || s.title) + '</span><strong>' + esc(s.gps.rescueCode) + '</strong></div>';
+      }).join('') + '</div>' +
+      '<p class="muted tiny">Galerie secrète : ' + (galleryKey() ? 'clé présente sur cet appareil' : 'aucune clé (ouvrir le lien du QR code)') + '</p>' +
       '<p class="card-label">Aller à</p>' +
       '<div class="dev-grid">' +
       '<button type="button" class="btn btn-ghost btn-sm" data-go="teasing">Teasing (vendredi)</button>' +
@@ -2210,6 +2351,7 @@
      Démarrage
      ====================================================================== */
   function init() {
+    captureGalleryKey();
     renderChrome();
     setupDevAccess();
     render();

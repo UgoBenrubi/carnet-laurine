@@ -8,36 +8,36 @@
      casser une chaîne JavaScript.
    - Dans les textes longs, « \n\n » crée un nouveau paragraphe et « \n »
      un simple retour à la ligne.
-   - Coordonnées GPS : clic droit sur Google Maps > copier « 50.82..., 4.34... »
-     (latitude d’abord, longitude ensuite).
+   - Coordonnées GPS : dans Google Maps, clic droit sur le lieu exact
+     > cliquer sur « 50.83…, 4.35… » pour copier (latitude, longitude).
+     Les lignes marquées « À VÉRIFIER » sont des estimations à remplacer.
    - Les réponses sont comparées sans tenir compte des majuscules, accents,
-     espaces superflus, ponctuation ni article initial (le, la, un…).
-   - Chemins audio/images : relatifs à index.html (ex. "media/message.mp3").
-     Laisse "" pour ne rien utiliser (un son synthétique remplace l’audio).
+     espaces superflus, ponctuation ni article initial (le, la, les, un…).
    ========================================================================== */
 
 window.HUNT_CONFIG = {
 
   /* ---------- Identité ---------- */
   herName: "Laurine",
+  nickname: "Poulette",
   siteTitle: "Le carnet de Laurine",
-  siteSubtitle: "Un jeu de piste à Bruxelles",
+  siteSubtitle: "",                       // vide = pas de sous-titre
   footerText: "Fait main pour Laurine · Bruxelles, janvier 2027",
 
-  // Clé de sauvegarde locale. Change-la (ex. "laurine-carnet-v2") pour
+  // Clé de sauvegarde locale. Change-la (ex. "laurine-carnet-v3") pour
   // repartir de zéro sur tous les téléphones qui ont déjà ouvert le site.
-  storageKey: "laurine-carnet-v1",
+  storageKey: "laurine-carnet-v2",
 
   /* ---------- Calendrier ---------- */
-  // Date ET heure exactes de déverrouillage du samedi, au format ISO 8601
-  // AVEC le décalage horaire. En janvier, Bruxelles est en UTC+01:00.
-  unlockAt: "2027-01-16T08:30:00+01:00",
+  // Date ET heure exactes d’ouverture du samedi (Bruxelles = UTC+01:00 en janvier).
+  unlockAt: "2027-01-16T09:00:00+01:00",
   timeZone: "Europe/Brussels",
 
   /* ---------- Mode développeur ---------- */
   // Accès : ajouter ?dev=1 à l’URL, ou 5 tapes rapides sur le titre puis ce PIN.
+  // Les codes de secours de chaque étape sont listés dans ce panneau.
   dev: {
-    pin: "1501",
+    pin: "7319",                          // CHANGE-LE : un code qu’elle ne devinera pas
     tapCount: 5,
     tapWindowMs: 2000
   },
@@ -45,34 +45,56 @@ window.HUNT_CONFIG = {
   /* ---------- Radar GPS chaud/froid ---------- */
   gps: {
     defaultRadius: 45,     // mètres : rayon de déblocage si l’étape n’en précise pas
-    timeoutMs: 20000,      // délai max d’attente d’une position
-    weakAccuracy: 50,      // au-delà de ±50 m, un avertissement « signal faible » s’affiche
-    farDistance: 3000,     // distance (m) considérée comme « tout au fond du froid » pour la jauge
-    // Paliers de température, du plus proche au plus lointain.
+    timeoutMs: 20000,
+    weakAccuracy: 50,      // au-delà de ±50 m, avertissement « signal faible »
+    farDistance: 4000,     // distance considérée comme « tout au fond du froid »
     levels: [
-      { max: 100,      label: "Brûlant", color: "#c2412b", message: "Tu y es presque. Lève les yeux, regarde autour de toi !" },
-      { max: 250,      label: "Chaud",   color: "#d8703a", message: "Ça chauffe ! Continue comme ça." },
-      { max: 600,      label: "Tiède",   color: "#cf9a36", message: "Pas mal… mais il reste un bout de chemin." },
-      { max: 1500,     label: "Froid",   color: "#7d9dab", message: "Brr. La destination est encore loin." },
-      { max: Infinity, label: "Glacial", color: "#58799a", message: "Glacial ! Tu es très loin du but." }
+      { max: 100,      label: "Brûlant", color: "#d9604a", message: "Tu y es presque. Lève les yeux, regarde autour de toi !" },
+      { max: 300,      label: "Chaud",   color: "#e88d5f", message: "Ça chauffe ! Continue comme ça." },
+      { max: 800,      label: "Tiède",   color: "#e2b45e", message: "Pas mal… mais il reste un bout de chemin." },
+      { max: 2000,     label: "Froid",   color: "#8fb3c4", message: "Brr. La destination est encore loin : regarde l’itinéraire." },
+      { max: Infinity, label: "Glacial", color: "#7096b0", message: "Glacial ! Un petit trajet en transports s’impose." }
     ]
+  },
+
+  /* ---------- Itinéraire en transports ----------
+     Chaque étape GPS peut afficher une carte « Comment y aller ».
+     Le bouton ouvre Plans (iPhone) ou Google Maps avec l’itinéraire en
+     transports en commun depuis sa position. Il dévoile la destination :
+     une confirmation est demandée avant de l’ouvrir. */
+  transit: {
+    title: "Comment y aller",
+    buttonLabel: "Voir l’itinéraire en transports",
+    confirmText: "L’itinéraire va dévoiler la destination exacte. On l’ouvre quand même ?"
   },
 
   /* ---------- Photos souvenir ---------- */
   photo: {
-    maxWidth: 1080,        // largeur maximale après redimensionnement
-    quality: 0.78,         // qualité JPEG (0 à 1)
-    fileNamePrefix: "carnet-laurine"
+    maxWidth: 1080,
+    quality: 0.78,
+    fileNamePrefix: "carnet-poulette",
+    developMode: "tap"     // "tap" = tapoter pour développer ; "shake" = secouer OU tapoter
+  },
+
+  /* ---------- Galerie secrète (vendredi) ----------
+     Vos photos ne sont JAMAIS publiées en clair sur GitHub : elles sont
+     chiffrées avec l’outil « outils/chiffrer-photos.html » (voir le guide).
+     La clé n’existe que dans le lien du QR code (après le #) : sans ce lien,
+     le fichier publié est illisible. Laisser file vide pour désactiver. */
+  secretGallery: {
+    file: "photos/souvenirs.bin",
+    title: "Quelques souvenirs avant demain",
+    intro: "Fais défiler : il y en a quelques-uns qu’on n’a jamais revus depuis."
   },
 
   /* ---------- Vendredi : vue Teasing ---------- */
   teasing: {
     kicker: "Vendredi 15 janvier 2027",
-    title: "Joyeux anniversaire, Laurine",
+    title: "Joyeux anniversaire, Poulette",
     message:
-      "Aujourd’hui, c’est ta journée. Profite de chaque minute, de chaque message, de chaque bougie.\n\n" +
+      "27 ans aujourd’hui. Profite de chaque minute, de chaque message, de chaque gâteau.\n\n" +
       "Mais ton vrai cadeau n’est pas encore là : il t’attend demain matin, quelque part dans Bruxelles. " +
-      "Un carnet, cinq pages, et une journée entière rien que pour nous deux.",
+      "Un carnet, cinq pages, et une journée entière de vadrouille à deux.",
     countdownLabel: "Le carnet s’ouvrira dans",
     scratch: {
       kicker: "Première interaction",
@@ -84,26 +106,26 @@ window.HUNT_CONFIG = {
       items: [
         { icon: "shoe",    text: "Des chaussures confortables : on va beaucoup marcher" },
         { icon: "battery", text: "Ton téléphone chargé à 100 % (le radar en aura besoin)" },
-        { icon: "scarf",   text: "Une écharpe bien chaude, janvier ne pardonne pas" },
-        { icon: "spark",   text: "Ta curiosité, intacte et prête à tout" }
+        { icon: "scarf",   text: "Ton écharpe, janvier ne pardonne pas" },
+        { icon: "heart",   text: "Ta banane, pour garder les mains libres" }
       ],
-      revealedNote: "Rendez-vous demain à 8 h 30. Le premier indice t’attendra ici même."
+      revealedNote: "Rendez-vous demain à 9 h. Le premier indice t’attendra ici même."
     }
   },
 
-  /* ---------- Samedi : page d’accueil avant la première étape ---------- */
+  /* ---------- Samedi : page d’accueil ---------- */
   welcome: {
     kicker: "Samedi 16 janvier 2027",
-    title: "Le carnet s’ouvre",
+    title: "Coucou Poulette !",
     text:
-      "Bonjour toi. Aujourd’hui, on part en balade entre Saint-Gilles et Ixelles.\n\n" +
-      "Chaque page de ce carnet cache une épreuve. Résous-la pour découvrir la suivante. " +
-      "Quand il faudra marcher, un radar te dira si tu chauffes ou si tu refroidis.\n\n" +
-      "Et à la fin de chaque étape, prends une photo : elles formeront ton carnet souvenir.",
+      "Aujourd’hui, c’est la journée de vadrouille.\n\n" +
+      "Chaque page de ce carnet cache une épreuve : résous-la pour découvrir la suivante. " +
+      "Pour te déplacer, un radar te dit si tu chauffes ou si tu refroidis, et un itinéraire en transports t’attend si c’est loin.\n\n" +
+      "À chaque étape, prends des photos : elles formeront ton carnet souvenir.",
     tips: [
       "Autorise la localisation quand ton téléphone te le demande.",
-      "Sur iPhone, désactive le mode silencieux pour entendre les sons.",
-      "Si le GPS se perd, un code de secours est toujours caché quelque part."
+      "Désactive le mode silencieux pour entendre les sons du carnet.",
+      "Si le GPS se perd, demande-moi le code de secours."
     ],
     startLabel: "Ouvrir la première page"
   },
@@ -112,77 +134,58 @@ window.HUNT_CONFIG = {
   ui: {
     mapTitle: "Ta journée sur la carte",
     stickerBoardTitle: "Ta page de stickers",
-    stickerHint: "Fais glisser ton nouveau sticker où tu veux sur la page.",
-    stickerEmpty: "Chaque étape réussie t’offrira un sticker à coller ici.",
-    developHint: "Ton Polaroïd est encore tout pâle… Secoue ton téléphone pour le développer !",
+    stickerHint: "Fais glisser tes nouveaux stickers où tu veux sur la page.",
+    stickerEmpty: "Chaque étape réussie t’offrira des stickers à coller ici.",
+    developHint: "Ton Polaroïd est encore tout pâle… Tapote-le pour le développer !",
     developButton: "Secouer pour développer",
-    developTap: "ou tapote la photo du bout du doigt",
-    challengeCounter: "Épreuve"
+    developTap: "Tapote la photo du bout du doigt",
+    challengeCounter: "Épreuve",
+    morePhotos: "Ajouter une autre photo"
   },
 
-  /* ---------- Carte illustrée ----------
-     La carte se dessine toute seule à partir des coordonnées GPS des étapes.
-     start  : point de départ (les étapes sans GPS y sont rattachées)
-     decor  : étangs et parcs dessinés en fond (r = rayon approximatif en mètres)
-  ------------------------------------------------------------------------ */
+  /* ---------- Vraie carte de Bruxelles ----------
+     Fond de carte OpenStreetMap (style CARTO Voyager), teinté pastel.
+     Les lieux s’ajoutent au fil de la journée. Sans connexion, une carte
+     illustrée de secours s’affiche. */
   map: {
-    title: "Saint-Gilles · Ixelles",
-    start: { lat: 50.82560, lng: 4.34360, label: "Départ", num: "D" },
-    decor: [
-      { type: "water", lat: 50.82820, lng: 4.37170, r: 90, label: "" },
-      { type: "water", lat: 50.82480, lng: 4.37390, r: 80, label: "Étangs" },
-      { type: "park",  lat: 50.81880, lng: 4.37380, r: 150, label: "La Cambre" },
-      { type: "park",  lat: 50.82050, lng: 4.34620, r: 110, label: "" }
-    ]
+    title: "Bruxelles",
+    tiles: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+    subdomains: ["a", "b", "c", "d"],
+    attribution: "© OpenStreetMap · © CARTO",
+    // Départ : 13 rue du Grand-Duc, 1040 Etterbeek — À VÉRIFIER (position estimée)
+    start: { lat: 50.83010, lng: 4.38770, label: "Maison", num: "D" },
+    decor: []
   },
 
   /* ---------- Les étapes du samedi ----------
      Chaque étape :
-       id               identifiant unique (sert aussi au nom des photos)
-       kicker, title    sur-titre et titre de la page
-       intro            texte affiché au début de l’étape
-       image            image facultative affichée sous l’intro ("" = aucune)
-       sticker          sticker gagné à la fin de l’étape :
-                          cup | lock | vase | teapot | heart | star | brush
+       id, kicker, title, intro, image (facultative)
+       stickers         liste des stickers gagnés à la fin de l’étape :
+                          cup lock vase teapot heart star brush
+                          triskel house croissant balloon mountain ferris pasta
        mapLabel         nom affiché sur la carte une fois le lieu atteint
-       gps              null, ou un objet de guidage radar :
-                          placeName        nom du lieu (affiché seulement si revealPlaceName = true)
-                          revealPlaceName  true/false
-                          lat, lng         coordonnées de la cible
-                          radius           rayon de déblocage en mètres
-                          hint             phrase d’orientation sous le radar
-                          rescueCode       code de secours manuel (en cas de dérive GPS)
-                          arrivalText      message affiché à l’arrivée
-       challenge        null, UNE épreuve, ou une LISTE d’épreuves jouées dans l’ordre.
-                        Types disponibles :
-                          riddle   énigme texte (+ lecteur audio facultatif)
-                          lock     cadenas à molettes
-                          puzzle   puzzle 3×3
-                          cipher   message chiffré (César)
-                          ink      encre invisible à révéler en frottant
-                          color    mission photo : trouver une couleur
-                          drawing  dessin libre au doigt
-                          decoder  calque troué à faire glisser sur une grille
-                          stars    constellation à relier
-                          morse    message en morse (sons + flashs)
-                        Chaque épreuve accepte « hints » : indices progressifs.
-       success          { title, text } affichés une fois l’étape réussie
-       polaroidCaption  légende du Polaroïd de l’étape
-     La DERNIÈRE étape ouvre directement la page finale après ses épreuves.
+       gps              null, ou { placeName, revealPlaceName, lat, lng, radius,
+                          hint, rescueCode, arrivalText, transitNote }
+                          transitNote : texte libre « Comment y aller »
+       challenge        une épreuve ou une LISTE d’épreuves jouées dans l’ordre
+                        riddle | lock | puzzle | cipher | ink | color | drawing
+                        | decoder | stars | morse   (+ « hints » facultatifs)
+       success          { title, text } (null sur la dernière étape)
+       polaroidCaption  légende des photos de l’étape
   ------------------------------------------------------------------------ */
   steps: [
 
-    /* ---- Étape 1 : Départ au chaud (énigme audio + encre invisible) ---- */
+    /* ---- Étape 1 : Départ à la maison (énigme du Rallye + encre invisible) ---- */
     {
       id: "depart",
       kicker: "Étape 1 · Départ au chaud",
       title: "Le premier mot",
       intro:
-        "Avant d’affronter le froid de janvier, une petite énigme au chaud, sous la couette ou devant ton café. " +
+        "Avant d’affronter le froid de janvier, une petite énigme au chaud. " +
         "Écoute d’abord le message, puis réponds.",
       image: "",
-      sticker: "cup",
-      mapLabel: "Départ",
+      stickers: ["triskel", "house"],
+      mapLabel: "Maison",
       gps: null,
       challenge: [
         {
@@ -190,110 +193,118 @@ window.HUNT_CONFIG = {
           audio: {
             src: "",                              // ex. "media/message.mp3" ; vide = mélodie synthétique
             label: "Écouter le message",
-            note: "Monte le son (et sur iPhone, désactive le mode silencieux)."
+            note: "Monte le son (et désactive le mode silencieux)."
           },
-          prompt:
-            "Notre tout premier rendez-vous s’est terminé autour de deux tasses fumantes, " +
-            "un soir de pluie. Qu’y avait-il dedans ?",
+          prompt: "Quel était le thème du Rallye qu’on a presque gagné ?",
           placeholder: "Ta réponse…",
-          answers: ["chocolat chaud", "chocolat", "chocolats chauds"],
-          hints: []
+          answers: [
+            "les celtes", "celtes", "celte", "celtique", "celtiques",
+            "les celtiques", "theme celte", "gaulois", "les gaulois"
+          ],
+          hints: [
+            "Souviens-toi de Marchin…",
+            "Un peuple ancien, des druides et des triskèles.",
+            "Ça commence par « Cel »."
+          ]
         },
         {
           type: "ink",
           prompt:
             "Cette page semble blanche… mais quelqu’un y a écrit au jus de citron. " +
             "Frotte doucement le papier du bout du doigt pour le réchauffer.",
-          // Le message caché (les \n forcent un retour à la ligne)
-          text: "Mets ton écharpe.\nRendez-vous sur une place pavée,\nau pied d’une grande église.\nLe radar fera le reste.",
-          continueLabel: "J’ai compris, on y va"
+          text: "Enfile tes guêtres\net ton bonnet,\non va se régaler !",
+          continueLabel: "C’est parti"
         }
       ],
       success: {
-        title: "Exactement.",
+        title: "Youhou, c’est bien ça !",
         text:
-          "Tu t’en souviens aussi bien que moi.\n\n" +
-          "Enfile tes chaussures confortables et ton écharpe : la suite se passe dehors. " +
-          "Prochaine page : une place pavée de Saint-Gilles. Le radar te guidera."
+          "Les Celtes, évidemment. On y était presque…\n\n" +
+          "Guêtres, bonnet, banane : la suite se passe dehors. Le radar te guidera vers ta première régalade."
       },
       polaroidCaption: "Le départ, encore au chaud"
     },
 
-    /* ---- Étape 2 : Trajet et observation (radar + mission couleur + cadenas) ---- */
+    /* ---- Étape 2 : Brunch chez POZ (radar + mission couleur + cadenas) ---- */
     {
-      id: "parvis",
-      kicker: "Étape 2 · Trajet et observation",
-      title: "Le cadenas du Parvis",
+      id: "poz",
+      kicker: "Étape 2 · Le brunch",
+      title: "Le temple de la régalade",
       intro:
-        "Sors, et laisse-toi guider. Le radar ne te dira pas où aller, seulement si tu chauffes ou si tu refroidis. " +
-        "Indice : on y trouve une grande église, des terrasses et le marché du dimanche.",
+        "Première destination : un endroit qu’on adore tous les deux. " +
+        "Le radar te dit si tu chauffes, l’itinéraire te dit quel tram ou quel métro prendre.",
       image: "",
-      sticker: "lock",
-      mapLabel: "Le Parvis",
+      stickers: ["croissant", "balloon"],
+      mapLabel: "Brunch POZ",
       gps: {
-        placeName: "Parvis de Saint-Gilles",
+        placeName: "POZ Sablon, rue Joseph Stevens 11",
         revealPlaceName: false,
-        lat: 50.82808,
-        lng: 4.34552,
+        // À VÉRIFIER : position estimée de POZ Sablon (rue Joseph Stevens 11, 1000 Bruxelles)
+        lat: 50.84010,
+        lng: 4.35380,
         radius: 45,
-        hint: "Cherche une grande place pavée au pied d’une église.",
-        rescueCode: "PARVIS",
-        arrivalText: "Te voilà sur le Parvis de Saint-Gilles ! Deux épreuves t’attendent ici."
+        hint: "Tu aimes, j’aime, on aime, et on y va.",
+        rescueCode: "POZ",
+        arrivalText: "Bienvenue au temple de la régalade : aujourd’hui on ne se bride pas, c’est le menu complet !",
+        transitNote: "Direction le Sablon. Ouvre l’itinéraire si tu veux le trajet exact."
       },
       challenge: [
         {
           type: "color",
           prompt:
-            "Prouve-moi que tu ouvres grand les yeux : photographie quelque chose de la couleur de ce carnet. " +
-            "Une brique, une porte, un pot de fleurs, une écharpe…",
-          targetColor: "#c4673f",   // couleur à trouver
-          colorName: "terracotta",
-          tolerance: 24,            // tolérance de couleur (plus grand = plus facile)
-          minShare: 0.05,           // part minimale de l’image (5 %)
-          skipAfter: 3,             // après 3 essais ratés, un bouton permet de passer
-          photoCaption: "Chasse au terracotta"
+            "Pendant que le café arrive : photographie quelque chose de la couleur d’une brique bruxelloise. " +
+            "Une façade, un pot de fleurs, une tasse…",
+          targetColor: "#b5654a",
+          colorName: "brique",
+          tolerance: 26,
+          minShare: 0.05,
+          skipAfter: 3,
+          photoCaption: "Chasse à la brique"
         },
         {
           type: "lock",
-          // Jeu de caractères des molettes : "0123456789" ou "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
           charset: "0123456789",
-          combination: "1501",
+          combination: "3101",
           prompt:
-            "Observe bien : la combinaison est une date que tu connais par cœur. " +
-            "Les deux premiers chiffres sont le jour où tout a commencé pour toi, les deux derniers le mois.",
-          hints: []
+            "Un cadenas garde la suite de la journée. La combinaison ? " +
+            "Le jour puis le mois où notre histoire a commencé.",
+          hints: [
+            "C’était en hiver, il y a presque 11 ans.",
+            "Le tout dernier jour d’un mois.",
+            "Le 31 janvier 2016."
+          ]
         }
       ],
       success: {
         title: "Clic ! Le cadenas cède.",
         text:
-          "Le 15 janvier, évidemment.\n\n" +
-          "Prochaine page : on monte vers le Châtelain. Une activité créative t’y attend… " +
-          "mais je ne te dis pas laquelle. Rallume le radar."
+          "Le 31 janvier, évidemment.\n\n" +
+          "Termine ton assiette tranquillement : la prochaine page t’emmène mettre les mains dans la terre."
       },
-      polaroidCaption: "Sur le Parvis, cadenas ouvert"
+      polaroidCaption: "Brunch chez POZ"
     },
 
-    /* ---- Étape 3 : Activité créative surprise (radar + puzzle + dessin) ---- */
+    /* ---- Étape 3 : Atelier poterie (radar + puzzle + dessin) ---- */
     {
       id: "atelier",
       kicker: "Étape 3 · Activité créative surprise",
       title: "Le puzzle de l’atelier",
       intro:
-        "Direction le quartier du Châtelain, ses petites rues et ses vitrines. " +
-        "Une fois sur place, un puzzle te révélera ce que j’ai réservé.",
+        "Direction un atelier secret. Une fois sur place, un puzzle te révélera ce que j’ai réservé.",
       image: "",
-      sticker: "vase",
-      mapLabel: "L’atelier",
+      stickers: ["vase", "mountain"],
+      mapLabel: "Atelier poterie",
       gps: {
-        placeName: "Atelier Terre & Tasses (Châtelain)",
+        // ATELIER À DÉFINIR : nom, adresse et coordonnées à compléter
+        placeName: "Atelier poterie (à définir)",
         revealPlaceName: false,
-        lat: 50.82245,
-        lng: 4.36030,
+        lat: 50.83300,
+        lng: 4.36000,
         radius: 45,
-        hint: "Monte vers une petite place d’Ixelles bordée de cafés.",
+        hint: "Un endroit où l’on fait tourner la terre.",
         rescueCode: "ARGILE",
-        arrivalText: "Tu y es ! Reconstitue l’illustration pour découvrir l’activité."
+        arrivalText: "Tu y es ! Reconstitue l’illustration pour découvrir l’activité.",
+        transitNote: ""
       },
       challenge: [
         {
@@ -301,57 +312,55 @@ window.HUNT_CONFIG = {
           prompt:
             "Touche deux tuiles pour les échanger (ou fais-en glisser une sur l’autre). " +
             "Reconstitue l’illustration pour découvrir la surprise.",
-          // Image facultative (carrée de préférence). Vide = illustration SVG générée.
           imageSrc: "",
-          illustration: {
-            title: "Terre & Tasses",
-            subtitle: "atelier céramique"
-          },
-          revealTitle: "Atelier céramique, 11 h 00",
+          illustration: { title: "Atelier poterie", subtitle: "mains dans la terre" },
+          revealTitle: "Atelier poterie",
           revealText:
-            "Deux places réservées chez « Terre & Tasses ». Tu vas façonner et peindre ta propre tasse. " +
-            "Elle sera cuite au four et prête dans trois semaines. Présente-toi à l’accueil au nom de Laurine.",
+            "Tu vas façonner ta propre pièce en céramique. Elle sera cuite au four et prête dans quelques semaines.",
           hints: []
         },
         {
           type: "drawing",
           prompt:
-            "Avant de toucher l’argile, dessine ici la tasse dont tu rêves. " +
-            "Dans trois semaines, on comparera avec la vraie !",
-          caption: "Ma future tasse, imaginée",
-          colors: ["#2b2a28", "#c4673f", "#8fa58a", "#d39b3a", "#5d7f99"],
+            "Avant de toucher la terre, dessine ici ce que tu rêves de créer. " +
+            "Dans quelques semaines, on comparera avec le vrai !",
+          caption: "Ma future création, imaginée",
+          colors: ["#2b2a28", "#e29578", "#a9c5a6", "#eac07a", "#9cc3dd"],
           saveLabel: "Ranger le dessin dans le carnet",
           skipLabel: "Passer cette page"
         }
       ],
       success: {
-        title: "Les mains dans l’argile",
+        title: "Les mains dans la terre",
         text:
-          "Profite de l’atelier. Quand ta tasse sera prête pour la cuisson, rouvre le carnet.\n\n" +
-          "Prochaine page : une pause goûter bien méritée, du côté des étangs."
+          "Profite de l’atelier. Quand ta pièce sera prête pour la cuisson, rouvre le carnet.\n\n" +
+          "Prochaine page : une pause café avec vue sur les toits de Bruxelles."
       },
-      polaroidCaption: "Les mains pleines d’argile"
+      polaroidCaption: "Les mains pleines de terre"
     },
 
-    /* ---- Étape 4 : Pause goûter (radar + calque décodeur + chiffre de César) ---- */
+    /* ---- Étape 4 : Pause café au Schmet (radar + calque + message codé) ---- */
     {
-      id: "gouter",
-      kicker: "Étape 4 · Pause goûter au chaud",
-      title: "Le message codé du salon de thé",
+      id: "schmet",
+      kicker: "Étape 4 · La pause café",
+      title: "La commande secrète",
       intro:
-        "Descends vers les étangs d’Ixelles. Un salon de thé t’attend, mais il faudra donner un mot de passe au comptoir.",
+        "C’est près de la grande roue, place Poelaert : on en a déjà parlé. " +
+        "Une fois sur place, un calque et un message codé t’attendent.",
       image: "",
-      sticker: "teapot",
-      mapLabel: "Le salon de thé",
+      stickers: ["ferris", "cup"],
+      mapLabel: "Le Schmet",
       gps: {
-        placeName: "Salon de thé La Théière Bleue (Étangs d’Ixelles)",
+        placeName: "Le Schmet, rue des Quatre Bras 2",
         revealPlaceName: false,
-        lat: 50.82640,
-        lng: 4.37230,
+        // À VÉRIFIER : position estimée du Schmet (rue des Quatre Bras 2, 1000 Bruxelles)
+        lat: 50.83640,
+        lng: 4.35470,
         radius: 45,
-        hint: "Cherche de l’eau, des arbres et des canards.",
-        rescueCode: "THEIERE",
-        arrivalText: "Tu es arrivée au salon de thé. Un calque et un message codé t’attendent."
+        hint: "C’est près de la grande roue, place Poelaert : on en a déjà parlé.",
+        rescueCode: "SCHMET",
+        arrivalText: "Te voilà au Schmet, « le voyou » en bruxellois. Installe-toi, la commande est codée.",
+        transitNote: "Arrêts proches : Poelaert (tram) ou Louise (métro)."
       },
       challenge: [
         {
@@ -359,109 +368,115 @@ window.HUNT_CONFIG = {
           prompt:
             "Fais glisser le calque troué sur la grille de lettres. " +
             "Dans la bonne position, les trous laissent apparaître un nom.",
-          word: "CESAR",
-          cols: 8,                 // taille de la grille
+          word: "SCHMET",
+          cols: 8,
           rows: 7,
-          overlay: [4, 4],         // taille du calque (colonnes, lignes)
-          // Trous du calque [colonne, ligne], lus de gauche à droite puis de haut en bas
-          holes: [[0, 0], [2, 0], [1, 1], [3, 2], [0, 3]],
-          solution: [3, 2],        // position du calque qui révèle le mot
-          revealText: "Le calque murmure : CÉSAR. Garde ce nom en tête, il t’aidera à lire le message suivant."
+          overlay: [4, 4],
+          holes: [[0, 0], [2, 0], [1, 1], [3, 1], [0, 2], [2, 3]],
+          solution: [3, 2],
+          revealText: "Le calque confirme : tu es bien au Schmet. Maintenant, déchiffre ta commande."
         },
         {
           type: "cipher",
           prompt:
-            "Le salon de thé t’a laissé ce message. Déchiffre-le : c’est le mot de passe à donner au comptoir.",
-          // Le texte chiffré est calculé automatiquement (décalage de César).
-          plainText: "MADELEINE",
+            "Ta commande t’attend sous ce code. Déchiffre-le : c’est ce que tu vas boire.",
+          plainText: "CAPPUCCINO",
           shift: 3,
-          answers: ["madeleine", "madeleines"],
-          placeholder: "Le mot de passe…",
+          answers: ["cappuccino", "cappuccinos", "capuccino", "cappucino", "un cappuccino"],
+          placeholder: "Ta commande…",
           hints: [
-            "Le calque t’a soufflé le nom d’un empereur romain : c’est son code secret.",
-            "Chaque lettre a avancé de trois pas dans l’alphabet. Recule-les : D devient A, E devient B…",
-            "Le mot commence par M, A, D. C’est un petit gâteau en forme de coquillage."
+            "C’est un code très ancien, cher à un célèbre empereur romain.",
+            "Chaque lettre a avancé de trois pas dans l’alphabet. Recule-les : F devient C, D devient A…",
+            "Une boisson italienne avec beaucoup de mousse."
           ]
         }
       ],
       success: {
-        title: "Une madeleine, et un thé fumant",
+        title: "Un cappuccino avec vue",
         text:
-          "Donne le mot de passe au comptoir et installe-toi : le goûter est déjà réglé.\n\n" +
+          "Va le commander, il est pour toi. Et profite de la vue sur les toits.\n\n" +
           "Quand la nuit tombera, rallume le radar pour la dernière page."
       },
-      polaroidCaption: "Pause thé et madeleines"
+      polaroidCaption: "Cappuccino au Schmet"
     },
 
-    /* ---- Étape 5 : Point final du soir (radar + constellation + morse → page finale) ---- */
+    /* ---- Étape 5 : Dîner chez Primo (radar + constellation + morse → finale) ---- */
     {
-      id: "diner",
+      id: "primo",
       kicker: "Étape 5 · Point final du soir",
       title: "La dernière page",
       intro:
-        "La nuit tombe tôt en janvier. Une dernière marche, et le carnet se refermera sur une jolie surprise.",
+        "La nuit tombe tôt en janvier. Une dernière vadrouille, et le carnet se refermera sur une jolie surprise.",
       image: "",
-      sticker: "heart",
-      mapLabel: "Le dîner",
+      stickers: ["pasta", "heart"],
+      mapLabel: "Primo",
       gps: {
-        placeName: "Restaurant surprise (Place Brugmann)",
+        placeName: "Primo, chaussée de Vleurgat 175",
         revealPlaceName: false,
-        lat: 50.81660,
-        lng: 4.35480,
+        // À VÉRIFIER : position estimée de Primo (chaussée de Vleurgat 175, 1050 Ixelles)
+        lat: 50.82060,
+        lng: 4.36330,
         radius: 45,
-        hint: "Repars vers l’ouest, une place élégante entre Ixelles et Uccle.",
-        rescueCode: "BOUGIE",
-        arrivalText: "Tu es arrivée. Avant de pousser la porte, lève les yeux vers le ciel."
+        hint: "Tu aimes, j’aime, et c’est parti.",
+        rescueCode: "PRIMO",
+        arrivalText: "Tu es arrivée. Avant de pousser la porte, lève les yeux vers le ciel.",
+        transitNote: "Arrêt de tram proche : Vleurgat."
       },
       challenge: [
         {
           type: "stars",
-          prompt: "Relie les étoiles dans l’ordre, du bout du doigt, sans te presser.",
-          // Points en pourcentage (x, y) de 0 à 100, dans l’ordre à relier.
-          points: [[50, 30], [62, 18], [78, 16], [88, 28], [86, 46], [50, 82], [14, 46], [12, 28], [22, 16], [38, 18]],
+          prompt: "Relie les étoiles dans l’ordre, du bout du doigt. Une constellation un peu gourmande…",
+          // Une assiette de pâtes : le bord gauche, le dôme de spaghettis, puis le fond de l’assiette.
+          points: [
+            [10, 58], [16, 47], [22, 40], [28, 33], [36, 37], [43, 27], [51, 32], [58, 24],
+            [65, 31], [72, 28], [78, 37], [84, 46], [90, 58], [82, 70], [68, 78], [50, 81],
+            [32, 78], [18, 70]
+          ],
           closed: true,
-          revealTitle: "Une constellation en forme de cœur",
-          revealText: "Il reste un tout dernier mot de passe. Il va falloir l’écouter… et le regarder."
+          revealTitle: "Une assiette de pâtes !",
+          revealText: "Ce soir, c’est italien. Mais il reste un tout dernier mot à décoder…"
         },
         {
           type: "morse",
           prompt:
-            "Le restaurant t’envoie un message en morse : des bips courts et longs, et l’écran qui clignote. " +
-            "Décode-le avec l’alphabet ci-dessous, puis donne le mot au serveur.",
+            "Un message en morse t’arrive : des bips courts et longs, et l’écran qui clignote. " +
+            "Décode-le avec l’alphabet ci-dessous… puis donne-le-moi à ta façon.",
           word: "BISOU",
-          answers: ["bisou", "bisous"],
-          unit: 0.17,              // durée d’un « point » en secondes (plus grand = plus lent)
+          answers: ["bisou", "bisous", "un bisou"],
+          unit: 0.17,
           placeholder: "Le mot décodé…",
           hints: [
             "Le mot fait 5 lettres.",
             "Il commence par B (−···) et finit par U (··−).",
-            "C’est ce que tu vas recevoir en entrant."
+            "Ça se donne, ça se reçoit, et ça ne coûte rien."
           ]
         }
       ],
       success: null,
-      polaroidCaption: "Le dîner surprise"
+      polaroidCaption: "Dîner chez Primo"
     }
   ],
 
   /* ---------- Page finale ---------- */
   finale: {
     kicker: "Samedi soir · fin du carnet",
-    title: "Joyeux anniversaire, mon amour",
+    title: "Joyeux anniversaire, Poulette",
     seal: {
       hint: "Garde le doigt appuyé sur le cachet de cire pour ouvrir la lettre.",
       monogram: "L"
     },
+    // BROUILLON à remplacer par ta lettre.
     message:
-      "Tu as traversé Bruxelles, ouvert un cadenas, reconstitué un puzzle, déchiffré un code et façonné une tasse. " +
-      "Tout ça pour arriver ici, à cette table.\n\n" +
-      "Merci d’être exactement qui tu es. Merci pour les rires, les chocolats chauds et toutes les pages qu’il nous reste à écrire.\n\n" +
-      "Bon anniversaire, Laurine.",
-    signature: "Avec tout mon amour",
+      "Le Rallye de Marchin, le ski à Maastricht, le Maroc, la Turquie, et cet appartement qu’on a retapé de nos mains. " +
+      "Presque onze ans d’aventures, et aujourd’hui une journée de vadrouille de plus.\n\n" +
+      "Merci d’être exactement qui tu es. Merci pour les fous rires, les brunchs et toutes les pages qu’il nous reste à écrire.\n\n" +
+      "Joyeux anniversaire.",
+    signature: "Love you Poulette !",
     cake: {
       title: "Souffle tes bougies",
       intro: "Le micro de ton téléphone t’écoute : souffle fort vers le bas de l’écran.",
       candles: 5,
+      age: "27",                         // inscrit sur le gâteau ("" pour ne rien écrire)
       startLabel: "Allumer les bougies",
       fallbackLabel: "Pas de micro ? Touche les flammes une par une",
       wish: "Fais un vœu… et garde-le secret.",
@@ -471,7 +486,7 @@ window.HUNT_CONFIG = {
     photoCaption: "Le mot de la fin",
     galleryTitle: "Ton carnet Polaroïd",
     exportLabel: "Télécharger la planche souvenir",
-    sheetTitle: "Le carnet de Laurine",
+    sheetTitle: "Le carnet de Poulette",
     sheetSubtitle: "Bruxelles · samedi 16 janvier 2027"
   }
 };
