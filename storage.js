@@ -44,6 +44,15 @@
       lockValues: {},         // { idEtape: [index des molettes] }
       puzzleOrder: {},        // { idEtape: [ordre des tuiles] }
       scratch: { done: false, strokes: [] },
+      challengeIndex: {},     // { idEtape: index de l’épreuve en cours }
+      stickers: {},           // { idSticker: { x, y } } positions sur la page
+      developed: {},          // { idPhoto: false } tant que le Polaroïd n’est pas développé
+      inkDone: {},            // encres invisibles déjà révélées
+      decoderPos: {},         // position du calque décodeur
+      starsProgress: {},      // étoiles déjà reliées
+      colorTries: {},         // essais de la mission couleur
+      sealOpened: false,
+      candlesOut: false,
       startedAt: null,
       finishedAt: null
     };
@@ -56,7 +65,7 @@
       Object.keys(saved || {}).forEach(function (k) { p[k] = saved[k]; });
       if (!p.scratch || typeof p.scratch !== 'object') p.scratch = { done: false, strokes: [] };
       if (!Array.isArray(p.scratch.strokes)) p.scratch.strokes = [];
-      ['solved', 'hintsOpened', 'lockValues', 'puzzleOrder'].forEach(function (k) {
+      ['solved', 'hintsOpened', 'lockValues', 'puzzleOrder', 'challengeIndex', 'stickers', 'developed', 'inkDone', 'decoderPos', 'starsProgress', 'colorTries'].forEach(function (k) {
         if (!p[k] || typeof p[k] !== 'object') p[k] = {};
       });
       return p;
